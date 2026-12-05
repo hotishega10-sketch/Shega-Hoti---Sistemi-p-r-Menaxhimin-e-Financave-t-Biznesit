@@ -67,7 +67,9 @@ class Validator {
 
   id(field, { required = true } = {}) {
     if (this._missing(field, required)) return this;
-    const v = Number(this.src[field]);
+    const raw = this.src[field];
+    // Vetëm numër ose string me shifra: true, [5] ose {} nuk konvertohen në ID.
+    const v = typeof raw === 'number' || (typeof raw === 'string' && /^\d+$/.test(raw.trim())) ? Number(raw) : NaN;
     if (!Number.isInteger(v) || v <= 0) this._fail(field, `Fusha '${field}' duhet të jetë ID e vlefshme.`);
     else this.values[field] = v;
     return this;
@@ -75,7 +77,9 @@ class Validator {
 
   amount(field = 'amount', { required = true } = {}) {
     if (this._missing(field, required)) return this;
-    const raw = String(this.src[field]).trim();
+    const src = this.src[field];
+    // Lista dhe objektet refuzohen: String([1]) do të dilte '1' dhe do të pranohej gabimisht.
+    const raw = typeof src === 'number' || typeof src === 'string' ? String(src).trim() : '';
     if (!/^\d{1,8}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) {
       this._fail(field, 'Shuma duhet të jetë numër pozitiv me maksimum 2 shifra dhjetore.');
     } else {
@@ -91,8 +95,10 @@ class Validator {
     if (ok) {
       const d = new Date(`${raw}T00:00:00Z`);
       ok = !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === raw;
+      // Interval i arsyeshëm: viti 0001 ose 9999 janë pothuajse sigurisht gabim shkrimi.
+      if (ok) { const y = Number(raw.slice(0, 4)); ok = y >= 2000 && y <= 2100; }
     }
-    if (!ok) this._fail(field, 'Data duhet të jetë në formatin YYYY-MM-DD dhe e vlefshme.');
+    if (!ok) this._fail(field, 'Data duhet të jetë në formatin YYYY-MM-DD, e vlefshme dhe midis viteve 2000 dhe 2100.');
     else this.values[field] = raw;
     return this;
   }

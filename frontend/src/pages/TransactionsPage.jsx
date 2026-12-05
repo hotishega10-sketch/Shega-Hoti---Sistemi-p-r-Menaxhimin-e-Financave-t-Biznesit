@@ -115,7 +115,10 @@ export default function TransactionsPage() {
     <>
       <div className="page-head">
         <h1>{user.role === 'punjonjes' ? 'Shitjet e mia' : 'Transaksionet'}</h1>
-        <button className="btn primary" disabled={!cats.data} onClick={() => setModal({})}>{user.role === 'punjonjes' ? '+ Shitje e re' : '+ Transaksion i ri'}</button>
+        <div className="actions">
+          <button className="btn" onClick={() => window.print()}>Printo / PDF</button>
+          <button className="btn primary" disabled={!cats.data} onClick={() => setModal({})}>{user.role === 'punjonjes' ? '+ Shitje e re' : '+ Transaksion i ri'}</button>
+        </div>
       </div>
       {user.role === 'punjonjes' && <p className="muted">Si punonjës regjistron shitjet që bën dhe shikon vetëm shitjet e tua.</p>}
 

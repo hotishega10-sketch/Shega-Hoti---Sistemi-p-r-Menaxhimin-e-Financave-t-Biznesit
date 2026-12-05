@@ -6,6 +6,14 @@ import { Loading, ErrorBox, EmptyState, Modal, Field, FormError, StatusBadge } f
 import { money, todayStr } from '../utils/format';
 import { validateAmount, validateDate, required } from '../utils/validate';
 
+// Shton një klasë te body që CSS-i i printimit të tregojë vetëm faturën.
+function printInvoice() {
+  document.body.classList.add('print-invoice');
+  const done = () => { document.body.classList.remove('print-invoice'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+}
+
 const emptyItem = () => ({ description: '', quantity: '1', unit_price: '' });
 const lineTotal = (it) => (Number(it.quantity) || 0) * (Number(String(it.unit_price).replace(',', '.')) || 0);
 
@@ -117,7 +125,8 @@ function InvoiceDetail({ id, onClose, onChanged }) {
             </tbody>
           </table>
           <p className="total">Totali: <strong>{money(data.total)}</strong></p>
-          <div className="actions">
+          <div className="actions no-print">
+            <button className="btn" onClick={() => printInvoice()}>Printo / PDF</button>
             {isOwner && <button className="btn danger" onClick={() => act(async () => { await invoiceService.remove(id); onClose(); }, 'Të fshihet kjo faturë?')}>Fshi</button>}
             {canManage && data.status !== 'e_paguar' && <button className="btn primary" onClick={() => act(() => invoiceService.pay(id))}>Shëno si të paguar</button>}
           </div>
