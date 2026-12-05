@@ -33,13 +33,14 @@ function dateFilters(q, where, params) {
 
 // Kategoria duhet të jetë e këtij biznesi dhe e të njëjtit tip me transaksionin.
 async function assertCategory(categoryId, type, businessId) {
-  const [rows] = await db.query('SELECT type FROM categories WHERE id = ? AND business_id = ?', [categoryId, businessId]);
+  const [rows] = await db.query('SELECT type, name FROM categories WHERE id = ? AND business_id = ?', [categoryId, businessId]);
   if (rows.length === 0) throw new AppError(400, 'Kategoria nuk ekziston.', { category_id: 'Kategori e pavlefshme.' });
   if (rows[0].type !== type) {
     throw new AppError(400, 'Tipi i kategorisë nuk përputhet me tipin e transaksionit.', {
       category_id: `Kategoria është '${rows[0].type}', transaksioni është '${type}'.`,
     });
   }
+  return rows[0]; // kthehet edhe emri i kategorisë (e përdor rregulli i punonjësit)
 }
 
 async function findOne(req, id) {
@@ -114,11 +115,15 @@ exports.create = async (req, res) => {
     .string('description', { max: 1000, required: false })
     .done();
 
-  // Punonjësi regjistron vetëm shpenzime.
-  if (req.user.role === ROLES.EMPLOYEE && v.type !== 'expense') {
-    throw new AppError(403, 'Punonjësi mund të regjistrojë vetëm shpenzime.');
+  // Punonjësi regjistron vetëm shitje (e ardhur me kategorinë 'Shitje'), jo shpenzime.
+  const isEmployee = req.user.role === ROLES.EMPLOYEE;
+  if (isEmployee && v.type !== 'income') {
+    throw new AppError(403, 'Punonjësi mund të regjistrojë vetëm shitje.');
   }
-  await assertCategory(v.category_id, v.type, req.user.business_id);
+  const cat = await assertCategory(v.category_id, v.type, req.user.business_id);
+  if (isEmployee && cat.name !== 'Shitje') {
+    throw new AppError(403, 'Punonjësi mund të regjistrojë vetëm shitje.');
+  }
 
   const date = v.date || new Date().toISOString().slice(0, 10);
   // business_id dhe user_id vijnë nga token-i, jo nga body.

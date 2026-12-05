@@ -32,7 +32,7 @@ function UserForm({ onClose, onSaved }) {
         <Field label="Roli">
           <select value={form.role} onChange={set('role')}>
             <option value="kontabilist">Kontabilist (transaksione, klientë, fatura)</option>
-            <option value="punjonjes">Punonjës (vetëm shpenzime të veta)</option>
+            <option value="punjonjes">Punonjës (regjistron vetëm shitjet e veta)</option>
           </select>
         </Field>
         <Field label="Email" error={errors.email}><input type="email" value={form.email} onChange={set('email')} autoFocus /></Field>

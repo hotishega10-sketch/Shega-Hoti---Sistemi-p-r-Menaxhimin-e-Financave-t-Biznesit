@@ -9,6 +9,7 @@ import TransactionsPage from '../pages/TransactionsPage';
 import ClientsPage from '../pages/ClientsPage';
 import InvoicesPage from '../pages/InvoicesPage';
 import UsersPage from '../pages/UsersPage';
+import PayrollPage from '../pages/PayrollPage';
 
 // Faqe të mbrojtura: pa përdorues te login; me rol të gabuar te kryefaqja.
 function Protected({ roles, children }) {
@@ -36,6 +37,7 @@ export default function AppRoutes() {
         <Route path="transaksionet" element={<TransactionsPage />} />
         <Route path="klientet" element={<Protected roles="manage"><ClientsPage /></Protected>} />
         <Route path="faturat" element={<Protected roles="manage"><InvoicesPage /></Protected>} />
+        <Route path="rrogat" element={<Protected roles="manage"><PayrollPage /></Protected>} />
         <Route path="perdoruesit" element={<Protected roles="owner"><UsersPage /></Protected>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

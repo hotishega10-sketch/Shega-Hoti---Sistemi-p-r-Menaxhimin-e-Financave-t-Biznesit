@@ -4,14 +4,15 @@ import { Logo, BusinessAvatar } from './Logo';
 import { ROLE_LABELS } from '../utils/format';
 
 // Menuja sipas rolit (kërkesat funksionale):
-//  pronar: gjithçka + menaxhon përdoruesit; kontabilist: transaksione, klientë, fatura;
-//  punonjës: vetëm shpenzimet e veta.
+//  pronar: gjithçka + rrogat + menaxhon përdoruesit; kontabilist: transaksione, klientë, fatura, rrogat;
+//  punonjës: vetëm shitjet e veta.
 const MENU = {
   pronar: [
     { to: '/', label: 'Kryefaqja', end: true },
     { to: '/transaksionet', label: 'Transaksionet' },
     { to: '/klientet', label: 'Klientët' },
     { to: '/faturat', label: 'Faturat' },
+    { to: '/rrogat', label: 'Rrogat' },
     { to: '/perdoruesit', label: 'Përdoruesit' },
   ],
   kontabilist: [
@@ -19,10 +20,11 @@ const MENU = {
     { to: '/transaksionet', label: 'Transaksionet' },
     { to: '/klientet', label: 'Klientët' },
     { to: '/faturat', label: 'Faturat' },
+    { to: '/rrogat', label: 'Rrogat' },
   ],
   punjonjes: [
     { to: '/', label: 'Kryefaqja', end: true },
-    { to: '/transaksionet', label: 'Shpenzimet e mia' },
+    { to: '/transaksionet', label: 'Shitjet e mia' },
   ],
 };
 

@@ -30,6 +30,12 @@ export const invoiceService = {
   remove: (id) => api(`/invoices/${id}`, { method: 'DELETE' }),
 };
 
+export const payrollService = {
+  list: (month) => api('/payroll', { params: { month } }).then((r) => r.data),
+  create: (body) => api('/payroll', { method: 'POST', body }).then((r) => r.data),
+  remove: (id) => api(`/payroll/${id}`, { method: 'DELETE' }),
+};
+
 export const userService = {
   list: () => api('/users').then((r) => r.data),
   create: (body) => api('/users', { method: 'POST', body }).then((r) => r.user),

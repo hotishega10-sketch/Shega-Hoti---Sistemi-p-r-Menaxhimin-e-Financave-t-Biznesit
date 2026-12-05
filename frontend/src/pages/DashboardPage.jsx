@@ -11,12 +11,13 @@ const Stat = ({ label, value, tone }) => (
 );
 
 export default function DashboardPage() {
-  const { canManage } = useAuth();
+  const { canManage, user } = useAuth();
+  const isEmployee = user.role === 'punjonjes';
   const { data, loading, error, reload } = useFetch(() => dashboardService.get(), []);
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} onRetry={reload} />;
 
-  const { month, monthly, expenses_by_category, recent, invoices } = data;
+  const { month, monthly, recent, invoices, today } = data;
   const empty = monthly.every((m) => Number(m.income) === 0 && Number(m.expense) === 0);
 
   return (
@@ -24,11 +25,19 @@ export default function DashboardPage() {
       <h1>Kryefaqja</h1>
       <p className="muted">{monthLabel(month.month + '-01')} {month.month.slice(0, 4)}</p>
 
-      <div className="grid stats">
-        <Stat label="Të hyra këtë muaj" value={month.income} tone="pos" />
-        <Stat label="Shpenzime këtë muaj" value={month.expense} tone="neg" />
-        <Stat label="Bilanci i muajit" value={month.balance} tone={Number(month.balance) < 0 ? 'neg' : 'pos'} />
-      </div>
+      {isEmployee ? (
+        <div className="grid stats">
+          <div className="card stat"><span className="muted">Shitje sot (numri)</span><strong>{today.sales_count}</strong></div>
+          <Stat label="Shuma e shitjeve sot" value={today.sales_total} tone="pos" />
+          <Stat label="Shitje këtë muaj" value={month.income} tone="pos" />
+        </div>
+      ) : (
+        <div className="grid stats">
+          <Stat label="Të hyra këtë muaj" value={month.income} tone="pos" />
+          <Stat label="Shpenzime këtë muaj" value={month.expense} tone="neg" />
+          <Stat label="Bilanci i muajit" value={month.balance} tone={Number(month.balance) < 0 ? 'neg' : 'pos'} />
+        </div>
+      )}
 
       <div className="grid two">
         <section className="card">
@@ -36,7 +45,7 @@ export default function DashboardPage() {
           {empty ? <EmptyState title="Ende pa transaksione" hint="Shto transaksionin e parë." /> : (
             <>
               <BarChart data={monthly} />
-              <div className="legend"><span className="dot inc" /> Të hyra <span className="dot exp" /> Shpenzime</div>
+              <div className="legend"><span className="dot inc" /> Të hyra{!isEmployee && <> <span className="dot exp" /> Shpenzime</>}</div>
             </>
           )}
         </section>
@@ -52,18 +61,17 @@ export default function DashboardPage() {
           </section>
         ) : (
           <section className="card">
-            <h2>Shpenzimet sipas kategorisë</h2>
-            {expenses_by_category.length === 0 ? <EmptyState title="Pa shpenzime këtë muaj" /> :
-              expenses_by_category.slice(0, 4).map((c) => (
-                <div className="kv" key={c.name}><span>{c.name}</span><strong>{money(c.total)}</strong></div>
-              ))}
+            <h2>Shitjet e sotme</h2>
+            <div className="kv"><span>Numri i shitjeve</span><strong>{today.sales_count}</strong></div>
+            <div className="kv"><span>Shuma gjithsej</span><strong className="pos">{money(today.sales_total)}</strong></div>
+            <p><Link className="link" to="/transaksionet">Regjistro një shitje →</Link></p>
           </section>
         )}
       </div>
 
       <section className="card">
-        <h2>Transaksionet e fundit</h2>
-        {recent.length === 0 ? <EmptyState title="Pa transaksione" /> : (
+        <h2>{isEmployee ? 'Shitjet e fundit' : 'Transaksionet e fundit'}</h2>
+        {recent.length === 0 ? <EmptyState title={isEmployee ? 'Pa shitje' : 'Pa transaksione'} /> : (
           <ul className="plain">
             {recent.slice(0, 4).map((t) => (
               <li key={t.id}>
@@ -73,7 +81,7 @@ export default function DashboardPage() {
             ))}
           </ul>
         )}
-        <p><Link className="link" to="/transaksionet">Të gjitha transaksionet →</Link></p>
+        <p><Link className="link" to="/transaksionet">{isEmployee ? 'Të gjitha shitjet →' : 'Të gjitha transaksionet →'}</Link></p>
       </section>
     </>
   );

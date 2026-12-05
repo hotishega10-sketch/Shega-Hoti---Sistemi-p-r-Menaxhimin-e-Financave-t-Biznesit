@@ -10,7 +10,7 @@ function TransactionForm({ initial, categories, employeeOnly, onClose, onSaved }
   const editing = Boolean(initial);
   const [form, setForm] = useState({
     amount: initial ? String(initial.amount) : '',
-    type: initial ? initial.type : 'expense',
+    type: initial ? initial.type : (employeeOnly ? 'income' : 'expense'),
     category_id: initial ? String(initial.category_id) : '',
     date: initial ? initial.date : todayStr(),
     description: initial ? initial.description || '' : '',
@@ -19,7 +19,8 @@ function TransactionForm({ initial, categories, employeeOnly, onClose, onSaved }
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const cats = categories.filter((c) => c.type === form.type);
+  // Punonjësi sheh vetëm kategorinë 'Shitje'
+  const cats = categories.filter((c) => c.type === form.type && (!employeeOnly || c.name === 'Shitje'));
 
   // Rrjedha: forma → validim lokal → POST/PATCH /transactions → backend vlidon + ruan → lista rifreskohet
   async function submit(e) {
@@ -50,14 +51,14 @@ function TransactionForm({ initial, categories, employeeOnly, onClose, onSaved }
   }
 
   return (
-    <Modal title={editing ? 'Ndrysho transaksionin' : 'Transaksion i ri'} onClose={onClose}>
+    <Modal title={editing ? 'Ndrysho transaksionin' : employeeOnly ? 'Shitje e re' : 'Transaksion i ri'} onClose={onClose}>
       <form onSubmit={submit} noValidate>
         <FormError error={formError} />
         <Field label="Tipi">
           <select value={form.type} disabled={employeeOnly}
             onChange={(e) => setForm({ ...form, type: e.target.value, category_id: '' })}>
-            <option value="expense">Shpenzim</option>
-            {!employeeOnly && <option value="income">E ardhur</option>}
+            {!employeeOnly && <option value="expense">Shpenzim</option>}
+            <option value="income">{employeeOnly ? 'Shitje' : 'E ardhur'}</option>
           </select>
         </Field>
         <Field label="Shuma (€)" error={errors.amount}>
@@ -113,17 +114,19 @@ export default function TransactionsPage() {
   return (
     <>
       <div className="page-head">
-        <h1>Transaksionet</h1>
-        <button className="btn primary" disabled={!cats.data} onClick={() => setModal({})}>+ Transaksion i ri</button>
+        <h1>{user.role === 'punjonjes' ? 'Shitjet e mia' : 'Transaksionet'}</h1>
+        <button className="btn primary" disabled={!cats.data} onClick={() => setModal({})}>{user.role === 'punjonjes' ? '+ Shitje e re' : '+ Transaksion i ri'}</button>
       </div>
-      {user.role === 'punjonjes' && <p className="muted">Si punonjës mund të regjistrosh vetëm shpenzime dhe shikon vetëm shënimet e tua.</p>}
+      {user.role === 'punjonjes' && <p className="muted">Si punonjës regjistron shitjet që bën dhe shikon vetëm shitjet e tua.</p>}
 
       <div className="card filters">
-        <Field label="Tipi">
-          <select value={filters.type} onChange={setFilter('type')}>
-            <option value="">Të gjitha</option><option value="income">Të hyra</option><option value="expense">Shpenzime</option>
-          </select>
-        </Field>
+        {user.role !== 'punjonjes' && (
+          <Field label="Tipi">
+            <select value={filters.type} onChange={setFilter('type')}>
+              <option value="">Të gjitha</option><option value="income">Të hyra</option><option value="expense">Shpenzime</option>
+            </select>
+          </Field>
+        )}
         <Field label="Nga"><input type="date" value={filters.from} onChange={setFilter('from')} /></Field>
         <Field label="Deri"><input type="date" value={filters.to} onChange={setFilter('to')} /></Field>
       </div>
@@ -131,7 +134,7 @@ export default function TransactionsPage() {
       <FormError error={actionError} />
       {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> :
         rows.length === 0 ? (
-          <EmptyState title="Nuk ka transaksione" hint="Ndrysho filtrat ose shto një transaksion të ri." />
+          <EmptyState title={user.role === 'punjonjes' ? 'Nuk ka shitje' : 'Nuk ka transaksione'} hint={user.role === 'punjonjes' ? 'Regjistro shitjen e parë.' : 'Ndrysho filtrat ose shto një transaksion të ri.'} />
         ) : (
           <div className="card table-wrap">
             <table>

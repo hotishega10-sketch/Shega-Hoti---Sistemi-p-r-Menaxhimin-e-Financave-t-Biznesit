@@ -24,6 +24,7 @@ app.use('/api/transactions', require('./routes/transactionRoutes'));
 app.use('/api/clients', require('./routes/clientRoutes'));
 app.use('/api/invoices', require('./routes/invoiceRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+app.use('/api/payroll', require('./routes/payrollRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);

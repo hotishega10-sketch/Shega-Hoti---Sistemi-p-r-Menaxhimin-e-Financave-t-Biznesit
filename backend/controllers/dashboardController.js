@@ -49,6 +49,14 @@ exports.get = async (req, res) => {
     [...baseParams, `${thisMonth}-01`]
   );
 
+  //shitjet e sotme: sa shitje (te hyra) jane regjistruar sot dhe sa jane ne total
+  const todayDate = `${thisMonth}-${pad(now.getDate())}`;
+  const [[sales]] = await db.query(
+    `SELECT COUNT(*) AS cnt, COALESCE(SUM(t.amount), 0) AS total FROM transactions t
+     WHERE ${W} AND t.type = 'income' AND t.\`date\` = ?`,
+    [...baseParams, todayDate]
+  );
+
   //5 transaksionet e fundit
   const [recent] = await db.query(
     `SELECT t.id, t.amount, t.type, t.description, t.\`date\`, c.name AS category_name
@@ -86,6 +94,7 @@ exports.get = async (req, res) => {
       monthly,
       expenses_by_category: byCat.map((r) => ({ name: r.name, total: fmt(cents(r.total)) })),
       recent,
+      today: { sales_count: Number(sales.cnt), sales_total: fmt(cents(sales.total)) },
       invoices,
     },
   });
