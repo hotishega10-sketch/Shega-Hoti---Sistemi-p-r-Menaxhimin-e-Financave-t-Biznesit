@@ -10,6 +10,8 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   charset: 'utf8mb4',
+  // Databazat në cloud (p.sh. TiDB Cloud) kërkojnë lidhje të koduar: DB_SSL=true
+  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
   dateStrings: true, // datat kthehen si 'YYYY-MM-DD', pa konvertim zone kohore
 });
 
