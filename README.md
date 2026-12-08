@@ -87,6 +87,7 @@ Variablat e ambientit (`backend/.env`):
 | `JWT_SECRET` | **e detyrueshme**, te pakten 16 karaktere, e rastesishme |
 | `PORT` | porta e serverit (parazgjedhja 5000) |
 | `CORS_ORIGIN` | nevojitet vetem nese frontend-i sherbehet nga nje domen tjeter |
+| `DB_SSL=true` | lidhje e koduar me databazen ne cloud (TiDB Cloud e kerkon) |
 | `TRUST_PROXY=1` | vendose kur serveri eshte pas proxy-t (Render, Nginx), qe kufizimi i login-it te shohe IP-ne e vertete |
 | `BCRYPT_ROUNDS`, `JWT_EXPIRES_IN` | opsionale (10 dhe 8h) |
 
@@ -121,17 +122,20 @@ Kufizime te njohura: token-i ruhet ne `localStorage` (cookie `httpOnly` do te is
 
 ## Deployment
 
-Aplikacioni mund te vendoset si **nje sherbim i vetem** Node.js ne nje URL (backend + frontend i ndertuar), me nje MySQL te jashtem.
-Hapat e pergjithshem (p.sh. Render ose Railway):
+**URL publike (beta): https://financa-xcb4.onrender.com**
 
-1. Krijo nje databaze MySQL ne ofrues dhe importo `backend/database/schema.sql`.
-2. Krijo nje "Web Service" nga ky repository.
+Aplikacioni ekzekutohet si **nje sherbim i vetem** Node.js (backend + frontend i ndertuar) ne Render, me databaze MySQL-compatible ne TiDB Cloud (plan falas). Shenim: sherbimi falas fle pas pak minutash pa perdorim, ndaj hapja e pare mund te zgjase rreth 50 sekonda.
+
+Si u vendos (te dyja sherbimet kane plan falas):
+
+1. **Databaza (TiDB Cloud, plani Starter).** Krijo nje cluster. Ne "SQL Editor" zgjidh databazen `test` dhe ekzekuto skedaret `backend/database/tidb/` me radhe, nje nga nje: `hapi1.sql`, pastaj `tabela1_users.sql` deri `tabela6_salary_payments.sql`. (TiDB nuk i krijon dot tabelat me lidhje kur dergohen te gjitha njeheresh.) Nga "Connect" merr host, port, user dhe password.
+2. **Serveri (Render, Web Service nga ky repository).**
    - Build: `cd frontend && npm install && npm run build && cd ../backend && npm install`
    - Start: `cd backend && npm start`
-3. Vendos variablat: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET` (e rastesishme), `TRUST_PROXY=1`.
-4. Hape URL-n e dhene dhe regjistro biznesin e pare, ose ekzekuto `npm run seed` per te dhena demo.
+   - Variablat: `DB_HOST`, `DB_PORT=4000`, `DB_USER`, `DB_PASS`, `DB_NAME=test`, `DB_SSL=true`, `TRUST_PROXY=1` dhe `JWT_SECRET` (varg i rastesishem, i gjate).
+3. Hape URL-n e dhene dhe regjistro biznesin e pare nga faqja "Regjistrohu".
 
-Nese deployment publik nuk eshte i mundur, projekti ekzekutohet plotesisht lokalisht sipas udhezimeve me siper.
+Fjalekalimi i databazes dhe `JWT_SECRET` jane vetem te variablat e Render-it, jo ne repository.
 
 ## Endpoint-et (permbledhje)
 
@@ -162,4 +166,5 @@ Kerkesat e mbrojtura duan `Authorization: Bearer <token>`. Koleksioni per Postma
 - [x] Raporti 2: databaza, backend-i dhe API (autentikim, role, kategori, transaksione)
 - [x] Raporti 3: faturat, klientet, dashboard-i, frontend-i, rrogat
 - [x] Raporti 4: teste automatike, siguria dhe udhezimet e ekzekutimit
-- [ ] Para finales: deployment publik, eksporti ne PDF
+- [x] Deployment publik (Render + TiDB Cloud) dhe eksporti ne PDF (butoni Printo / PDF)
+- [ ] Para finales: dokumentacioni final, token ne cookie httpOnly
